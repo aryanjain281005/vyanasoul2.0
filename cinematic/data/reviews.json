@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-10-30T07:26:03.335Z",
+  "syncedAt": "2026-12-15T06:17:52.031Z",
   "reviews": [
     {
       "id": "16bcbfc6-f92a-4724-b845-77c57279f5cf",
@@ -117,6 +117,19 @@
       "featured": false,
       "sortOrder": 0,
       "createdAt": "2026-11-11T00:00:00+00:00"
+    },
+    {
+      "id": "9876e5d0-f641-4975-b1d8-660d6b895019",
+      "name": "Debojyoti",
+      "location": "Mumbai",
+      "service": "Akashic reading",
+      "rating": 5,
+      "text": "Wonderful experience\nMany unsolved query ......got answer...excellent....many thanks for wonderful session",
+      "short": "Wonderful experience\nMany unsolved query ......got answer...excellent....many thanks for wonderful session",
+      "language": "en",
+      "featured": false,
+      "sortOrder": 0,
+      "createdAt": "2026-11-09T00:00:00+00:00"
     },
     {
       "id": "313de208-f59c-4be1-8917-7effde90aa90",
