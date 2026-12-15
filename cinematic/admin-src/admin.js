@@ -26,6 +26,7 @@ function h(tag, attrs = {}, ...kids) {
 const icon = (id) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", "ic"); s.setAttribute("aria-hidden", "true"); const u = document.createElementNS("http://www.w3.org/2000/svg", "use"); u.setAttribute("href", `#${id}`); s.append(u); return s; };
 const show = (el, on) => { el.hidden = !on; };
 
+const HEARD = { podcast: "Podcast", social: "Social media", reference: "Reference", other: "Other" };
 const SERVICE = { "personal-reading": "Akashic Records reading", "lama-fera": "Lama Fera healing", "pranic-healing": "Pranic Healing", "not-sure": "Not sure yet" };
 const STATUS = [["new", "New"], ["in-progress", "In progress"], ["completed", "Completed"], ["cancelled", "Cancelled"]];
 const MSG_STATUS = [["new", "New"], ["read", "Read"], ["replied", "Replied"]];
@@ -223,6 +224,7 @@ function requestCard(r) {
       r.session_language ? [h("dt", {}, "Language"), h("dd", {}, LANG[r.session_language] || r.session_language)] : null,
       r.phone ? [h("dt", {}, "Phone"), h("dd", {}, r.phone)] : null,
       r.email ? [h("dt", {}, "Email"), h("dd", {}, r.email)] : null,
+      r.heard_from ? [h("dt", {}, "Heard via"), h("dd", {}, (HEARD[r.heard_from] || r.heard_from) + (r.heard_from_detail ? ` (${r.heard_from_detail})` : ""))] : null,
     ),
     r.message ? h("p", { class: "a-msg" }, r.message) : null,
     h("div", { class: "a-contact" },

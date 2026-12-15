@@ -80,7 +80,7 @@ async function requireAdmin(req: Request): Promise<boolean> {
 
 // ---------- notifications ----------
 type Channel = "telegram" | "owner_email" | "client_email";
-const SELECT_ROW = "id, ref, full_name, email, phone, service, preferred_time, preferred_date, message, country, timezone, session_language, locale, created_at";
+const SELECT_ROW = "id, ref, full_name, email, phone, service, preferred_time, preferred_date, message, country, timezone, session_language, locale, heard_from, heard_from_detail, created_at";
 
 async function sendTelegram(r: RequestRow, retry: boolean): Promise<"sent" | "skipped"> {
   const token = env("TELEGRAM_BOT_TOKEN"), chat = env("TELEGRAM_CHAT_ID");
@@ -185,6 +185,8 @@ async function createRequest(req: Request): Promise<Response> {
     timezone: b.timezone,
     session_language: b.language,
     locale: b.locale,
+    heard_from: b.heard,
+    heard_from_detail: b.heardDetail,
     source: "v2",
     ip_hash: ipHash,
     status: "new",

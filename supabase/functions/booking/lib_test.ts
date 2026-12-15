@@ -2,7 +2,7 @@ import { assert, assertEquals, assertMatch } from "jsr:@std/assert@1.0.8";
 import { clientEmail, escapeHtml, makeRef, ownerEmail, telegramText, timeWindow, todayIST, validate, waDigits, weekdayOf } from "./lib.ts";
 
 const NOW = new Date("2026-10-22T06:00:00Z"); // 11:30 IST
-const base = { name: "Asha Verma", phone: "+91 98765 43210", service: "akashic", locale: "en" };
+const base = { name: "Asha Verma", phone: "+91 98765 43210", service: "akashic", heard: "podcast", locale: "en" };
 
 Deno.test("accepts a minimal request and fills defaults", () => {
   const v = validate(base, NOW);
@@ -13,11 +13,25 @@ Deno.test("accepts a minimal request and fills defaults", () => {
   assertEquals(v.spam, false);
 });
 
-Deno.test("needs a name, a known session and a way to reach the person", () => {
-  const v = validate({ name: "A", service: "tarot" }, NOW);
+Deno.test("needs a name, a known session, a WhatsApp number and where they heard of us", () => {
+  const v = validate({ name: "A", service: "tarot", email: "asha@example.com" }, NOW);
   assert(!v.ok);
   if (v.ok) return;
-  assertEquals(Object.keys(v.errors).sort(), ["contact", "name", "service"]);
+  assertEquals(Object.keys(v.errors).sort(), ["heard", "name", "phone", "service"]);
+});
+
+Deno.test("an email alone isn't enough, and email stays optional", () => {
+  const v = validate({ ...base, phone: "", email: "asha@example.com" }, NOW);
+  assert(!v.ok && v.errors.phone === "phone");
+  assert(validate({ ...base, email: "" }, NOW).ok);
+});
+
+Deno.test("keeps the referral detail only for reference and other", () => {
+  const r = validate({ ...base, heard: "reference", heardDetail: "  Meera  " }, NOW);
+  assert(r.ok && r.value.heardDetail === "Meera");
+  const p = validate({ ...base, heard: "podcast", heardDetail: "ignored" }, NOW);
+  assert(p.ok && p.value.heardDetail === "");
+  assert(!validate({ ...base, heard: "tv" }, NOW).ok);
 });
 
 Deno.test("checks phone and email formats", () => {
@@ -74,7 +88,7 @@ Deno.test("dates", () => {
 const row = {
   id: "00000000-0000-0000-0000-000000000000", ref: "VS-ABCDE", full_name: "Asha <b>Verma</b>", email: "asha@example.com",
   phone: "+91 98765 43210", service: "personal-reading", preferred_time: "Evening, 4 pm to 8 pm IST", preferred_date: "2026-10-24",
-  message: "Career & family", country: "India", timezone: "Asia/Kolkata", session_language: "hi", locale: "hi", created_at: "",
+  message: "Career & family", country: "India", timezone: "Asia/Kolkata", session_language: "hi", locale: "hi", heard_from: "reference", heard_from_detail: "Meera", created_at: "",
 };
 
 Deno.test("telegram text escapes visitor input and links to WhatsApp", () => {
@@ -82,8 +96,9 @@ Deno.test("telegram text escapes visitor input and links to WhatsApp", () => {
   assert(t.includes("Asha &lt;b&gt;Verma&lt;/b&gt;"));
   assert(t.includes("Career &amp; family"));
   assert(t.includes("Akashic Records reading"));
-  assert(t.includes("Saturday 24 October 2026"));
+  assertMatch(t, /Saturday,? 24 October 2026/); // ICU versions differ on the comma
   assert(t.includes("Session in:</b> Hindi"));
+  assert(t.includes("Heard about us:</b> Reference (Meera)"));
   assert(t.includes('href="https://wa.me/919876543210"'));
   assertEquals(escapeHtml("<&>"), "&lt;&amp;&gt;");
 });

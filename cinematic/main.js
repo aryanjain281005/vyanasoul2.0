@@ -428,7 +428,8 @@
       errName: "Enter your name so Rekha knows who's writing.",
       errPhone: "Check the number. Use digits only, with the country code if you're outside India.",
       errEmail: "Check the email address. It should look like name@example.com.",
-      errContact: "Add a WhatsApp number or an email so Rekha can reach you.",
+      errPhoneNeeded: "Add your WhatsApp number so Rekha can reach you.",
+      errHeard: "Choose how you heard about us.",
       errService: "Choose a session, or pick “Not sure yet”.",
       errDate: "Choose today or a later day.",
       hintSun: "Sundays are by appointment. Rekha will confirm whether she can see you.",
@@ -453,7 +454,7 @@
       msgHello: "Namaste Rekha ji, I'd like to book a session.",
       msgAfter: (ref) => `Namaste Rekha ji, I've just sent a session request on your website. My reference is ${ref}.`,
       fName: "Name", fRef: "Reference", fSession: "Session", fDay: "Preferred day", fTime: "Preferred time", fCountry: "Country",
-      fLang: "Session in", fPhone: "WhatsApp", fEmail: "Email", fMsg: "What I'd like to explore",
+      fLang: "Session in", fPhone: "WhatsApp", fEmail: "Email", fMsg: "What I'd like to explore", fHeard: "Heard about you through",
       subject: (n) => "Session request" + (n ? " from " + n : ""),
       dateLocale: "en-IN",
     },
@@ -461,7 +462,8 @@
       errName: "अपना नाम लिखें, ताकि रेखा जी जान सकें कि कौन लिख रहा है।",
       errPhone: "नंबर दोबारा देखें। केवल अंक लिखें, और भारत से बाहर हों तो देश का कोड भी।",
       errEmail: "ईमेल पता दोबारा देखें। यह name@example.com जैसा होना चाहिए।",
-      errContact: "WhatsApp नंबर या ईमेल में से कोई एक लिखें, ताकि रेखा जी आपसे संपर्क कर सकें।",
+      errPhoneNeeded: "अपना WhatsApp नंबर लिखें, ताकि रेखा जी आपसे संपर्क कर सकें।",
+      errHeard: "बताएँ कि आपको हमारे बारे में कहाँ से पता चला।",
       errService: "एक सत्र चुनें, या “अभी तय नहीं” चुनें।",
       errDate: "आज या आगे का कोई दिन चुनें।",
       hintSun: "रविवार को सत्र केवल पहले से तय समय पर होते हैं। रेखा जी बताएँगी कि वे मिल पाएँगी या नहीं।",
@@ -486,7 +488,7 @@
       msgHello: "नमस्ते रेखा जी, मुझे एक सत्र बुक करना है।",
       msgAfter: (ref) => `नमस्ते रेखा जी, मैंने अभी वेबसाइट पर सत्र का अनुरोध भेजा है। मेरी संदर्भ संख्या ${ref} है।`,
       fName: "नाम", fRef: "संदर्भ", fSession: "सत्र", fDay: "पसंदीदा दिन", fTime: "पसंदीदा समय", fCountry: "देश",
-      fLang: "सत्र की भाषा", fPhone: "WhatsApp", fEmail: "ईमेल", fMsg: "किस बारे में बात करनी है",
+      fLang: "सत्र की भाषा", fPhone: "WhatsApp", fEmail: "ईमेल", fMsg: "किस बारे में बात करनी है", fHeard: "आपके बारे में पता चला",
       subject: (n) => "सत्र का अनुरोध" + (n ? ": " + n : ""),
       dateLocale: "hi-IN",
     },
@@ -554,6 +556,7 @@
     name: F.name.value.trim(), phone: F.phone.value.trim(), email: F.email.value.trim(),
     service: F.service.value, country: F.country.value, language: F.language.value,
     date: F.date.value, time: F.time.value || "any", message: F.message.value.trim(), website: F.website.value,
+    heard: F.heard.value, heardDetail: F.heard.value === "reference" || F.heard.value === "other" ? F.heardDetail.value.trim() : "",
   });
 
   // no requests for days already gone (local calendar day)
@@ -572,6 +575,13 @@
   };
   const countryText = () => F.country.selectedOptions[0]?.textContent.trim() || F.country.value;
 
+  // "Reference" and "Others" get an optional line: who referred them, or where
+  function syncHeard() {
+    const h = F.heard.value;
+    document.getElementById("heard-detail").hidden = h !== "reference" && h !== "other";
+    document.getElementById("l-heard-ref").hidden = h !== "reference";
+    document.getElementById("l-heard-other").hidden = h !== "other";
+  }
   const syncChoices = () => $$(".choice", form).forEach((c) => c.classList.toggle("is-checked", c.querySelector("input").checked));
   function chooseService(value) {
     if (!done.hidden) showForm(false);
@@ -586,24 +596,22 @@
   const phoneOk = (p) => /^[+\d][\d\s()-]*$/.test(p) && p.replace(/\D/g, "").length >= 8 && p.replace(/\D/g, "").length <= 15;
   const RULES = {
     name: (v) => (v.name.length >= 2 ? "" : T.errName),
-    phone: (v) => (!v.phone || phoneOk(v.phone) ? "" : T.errPhone),
+    phone: (v) => (!v.phone ? T.errPhoneNeeded : phoneOk(v.phone) ? "" : T.errPhone),
     email: (v) => (!v.email || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email) ? "" : T.errEmail),
-    contact: (v) => (v.phone || v.email ? "" : T.errContact),
     service: (v) => (v.service ? "" : T.errService),
+    heard: (v) => (v.heard ? "" : T.errHeard),
     date: (v) => (!v.date || v.date >= F.date.min ? "" : T.errDate),
   };
-  const ERR = { name: T.errName, phone: T.errPhone, email: T.errEmail, contact: T.errContact, service: T.errService, date: T.errDate };
+  const ERR = { name: T.errName, phone: T.errPhone, email: T.errEmail, service: T.errService, heard: T.errHeard, date: T.errDate };
+  const RADIO = new Set(["service", "heard"]);
+  const firstOf = (n) => (RADIO.has(n) ? $(`input[name="${n}"]`, form) : F[n]);
   const isShown = (n) => !document.getElementById("e-" + n).hidden;
   function showError(name, msg) {
     const box = document.getElementById("e-" + name);
     box.querySelector("span").textContent = msg;
     box.hidden = !msg;
-    const targets = name === "service" ? $$('input[name="service"]', form) : name === "contact" ? [F.phone, F.email] : [F[name]];
-    targets.forEach((t) => {
-      // phone and email stay marked while their own error or the shared "one of these" error shows
-      const bad = t.type === "radio" ? !!msg : isShown(t.name) || ((t.name === "phone" || t.name === "email") && isShown("contact"));
-      if (bad) t.setAttribute("aria-invalid", "true"); else t.removeAttribute("aria-invalid");
-    });
+    const targets = RADIO.has(name) ? $$(`input[name="${name}"]`, form) : [F[name]];
+    targets.forEach((t) => { if (msg) t.setAttribute("aria-invalid", "true"); else t.removeAttribute("aria-invalid"); });
   }
   const check = (name, v = read()) => { const msg = RULES[name](v); showError(name, msg); return !msg; };
 
@@ -631,6 +639,7 @@
       `${T.fLang}: ${choiceText("language", v.language)}`,
       v.phone ? `${T.fPhone}: ${v.phone}` : null,
       v.email ? `${T.fEmail}: ${v.email}` : null,
+      v.heard ? `${T.fHeard}: ${choiceText("heard", v.heard)}${v.heardDetail ? ` (${v.heardDetail})` : ""}` : null,
       v.message ? `\n${T.fMsg}: ${v.message}` : null,
     ].filter((l) => l !== null).join("\n");
   }
@@ -643,8 +652,8 @@
   defaults();
   const saved = draft.get();
   if (saved) {
-    ["name", "phone", "email", "date", "message", "country"].forEach((k) => { if (saved[k]) F[k].value = saved[k]; });
-    ["service", "language", "time"].forEach((k) => {
+    ["name", "phone", "email", "date", "message", "country", "heardDetail"].forEach((k) => { if (saved[k]) F[k].value = saved[k]; });
+    ["service", "language", "time", "heard"].forEach((k) => {
       const r = $$(`input[name="${k}"]`, form).find((i) => i.value === saved[k]);
       if (r) r.checked = true;
     });
@@ -652,17 +661,18 @@
   }
   syncChoices();
   updateLocalTimes();
+  syncHeard();
 
   // fix errors as people type; check a field when they leave it, once it has something in it
   form.addEventListener("input", (e) => {
     const n = e.target.name;
     if (RULES[n] && e.target.getAttribute("aria-invalid") === "true") check(n);
-    if ((n === "phone" || n === "email") && !document.getElementById("e-contact").hidden) check("contact");
     saveDraft();
   });
   form.addEventListener("change", (e) => {
     const n = e.target.name;
-    if (n === "service" || n === "time" || n === "language") { syncChoices(); if (n === "service") showError("service", ""); }
+    if (n === "service" || n === "time" || n === "language" || n === "heard") { syncChoices(); if (RADIO.has(n)) showError(n, ""); }
+    if (n === "heard") syncHeard();
     if (n === "date") { updateDateHint(); check("date"); updateLocalTimes(); }
     saveDraft();
   });
@@ -740,8 +750,8 @@
     if (sending) return;
     const v = read();
     let first = null;
-    for (const n of ["name", "phone", "email", "contact", "service", "date"]) {
-      if (!check(n, v) && !first) first = n === "service" ? $('input[name="service"]', form) : n === "contact" ? F.phone : F[n];
+    for (const n of ["name", "phone", "email", "service", "date", "heard"]) {
+      if (!check(n, v) && !first) first = firstOf(n);
     }
     if (first) { first.focus(); return; }
     lastValues = v;
@@ -763,10 +773,10 @@
     if (result.kind === "invalid") {
       // the server's rules match these; show what it caught
       let firstBad = null;
-      for (const n of ["name", "phone", "email", "contact", "service", "date"]) {
+      for (const n of ["name", "phone", "email", "service", "date", "heard"]) {
         if (!result.fields[n]) continue;
         showError(n, RULES[n](v) || ERR[n]);
-        if (!firstBad) firstBad = n === "contact" ? F.phone : n === "service" ? $('input[name="service"]', form) : F[n];
+        if (!firstBad) firstBad = firstOf(n);
       }
       (firstBad || F.name).focus();
       return;
@@ -837,7 +847,7 @@
       form.reset();
       defaults();
       F.name.value = keep.name; F.phone.value = keep.phone; F.email.value = keep.email; F.country.value = keep.country;
-      ["name", "phone", "email", "contact", "service", "date"].forEach((n) => showError(n, ""));
+      ["name", "phone", "email", "service", "date", "heard"].forEach((n) => showError(n, ""));
       updateDateHint(); updateLocalTimes(); syncChoices();
     }
     showForm(true);

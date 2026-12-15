@@ -10,6 +10,15 @@ export const SERVICES = {
 } as const;
 export type ServiceKey = keyof typeof SERVICES;
 
+// "How did you hear about us?": value sent by the form -> label
+export const HEARD = {
+  podcast: "Podcast",
+  social: "Social media",
+  reference: "Reference",
+  other: "Other",
+} as const;
+export type HeardKey = keyof typeof HEARD;
+
 // Session windows in IST, as offered on the site
 export const SLOTS = {
   any: null,
@@ -31,6 +40,8 @@ export interface BookingInput {
   language: "en" | "hi" | "";
   message: string;
   locale: "en" | "hi";
+  heard: HeardKey;
+  heardDetail: string; // who referred them, or where, when they say
 }
 
 export type Validation =
@@ -72,11 +83,14 @@ export function validate(raw: unknown, now = new Date()): Validation {
   const language = str(b.language, 2);
   const message = str(b.message, 2000);
   const locale = str(b.locale, 2) === "hi" ? "hi" : "en";
+  const heard = str(b.heard, 12) as HeardKey;
+  const heardDetail = heard === "reference" || heard === "other" ? str(b.heardDetail, 120) : "";
 
   if (name.length < 2) errors.name = "name";
-  if (phone && !(PHONE.test(phone) && phone.replace(/\D/g, "").length >= 8 && phone.replace(/\D/g, "").length <= 15)) errors.phone = "phone";
+  // a WhatsApp number is required; email is optional
+  if (!(PHONE.test(phone) && phone.replace(/\D/g, "").length >= 8 && phone.replace(/\D/g, "").length <= 15)) errors.phone = "phone";
   if (email && !EMAIL.test(email)) errors.email = "email";
-  if (!phone && !email && !errors.phone && !errors.email) errors.contact = "contact";
+  if (!(heard in HEARD)) errors.heard = "heard";
   if (!(service in SERVICES)) errors.service = "service";
   if (!(time in SLOTS)) errors.time = "time";
   if (date) {
@@ -102,6 +116,7 @@ export function validate(raw: unknown, now = new Date()): Validation {
       date, time,
       language: language as BookingInput["language"],
       message, locale,
+      heard, heardDetail,
     },
   };
 }
@@ -154,7 +169,14 @@ export interface RequestRow {
   timezone: string;
   session_language: string;
   locale: string;
+  heard_from?: string;
+  heard_from_detail?: string;
   created_at: string;
+}
+
+export function heardLabel(r: Pick<RequestRow, "heard_from" | "heard_from_detail">): string {
+  const label = HEARD[r.heard_from as HeardKey] || r.heard_from || "";
+  return label && r.heard_from_detail ? `${label} (${r.heard_from_detail})` : label;
 }
 
 export function serviceLabel(stored: string): string {
@@ -185,6 +207,7 @@ export function telegramText(r: RequestRow, retry = false): string {
     `<b>Time:</b> ${e(r.preferred_time || "Any time")}`,
     r.country ? `<b>Country:</b> ${e(r.country)}${r.timezone ? ` (${e(r.timezone)})` : ""}` : null,
     r.session_language ? `<b>Session in:</b> ${e(LANG[r.session_language] || r.session_language)}` : null,
+    heardLabel(r) ? `<b>Heard about us:</b> ${e(heardLabel(r))}` : null,
     r.message ? `\n<b>What they'd like to explore:</b>\n${e(r.message)}` : null,
     r.phone ? `\n<a href="https://wa.me/${waDigits(r.phone)}">Reply on WhatsApp</a>` : null,
   ];

@@ -479,7 +479,7 @@
             <form class="book-form" id="book-form" novalidate>
               <div class="book-card-head">
                 <h3>Your request</h3>
-                <p>Takes about a minute. You need your name, a session and one way for Rekha to reach you.</p>
+                <p>Takes about a minute. You need your name, your WhatsApp number and a session.</p>
               </div>
               <div class="field">
                 <label for="f-name">Your name</label>
@@ -490,17 +490,15 @@
                 <div class="field-row">
                   <div class="field">
                     <label for="f-phone">WhatsApp number</label>
-                    <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="32" placeholder="+91 98765 43210" aria-describedby="h-contact e-phone e-contact">
+                    <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="32" placeholder="+91 98765 43210" required aria-describedby="e-phone">
                     <p class="field-error" id="e-phone" hidden><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span></span></p>
                   </div>
                   <div class="field">
-                    <label for="f-email">Email</label>
-                    <input id="f-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" aria-describedby="h-contact e-email e-contact">
+                    <label for="f-email">Email <span class="opt">optional</span></label>
+                    <input id="f-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" aria-describedby="e-email">
                     <p class="field-error" id="e-email" hidden><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span></span></p>
                   </div>
                 </div>
-                <p class="field-hint" id="h-contact">Either one is enough.</p>
-                <p class="field-error" id="e-contact" hidden><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span></span></p>
               </div>
               <fieldset class="field">
                 <legend>Which session?</legend>
@@ -561,6 +559,21 @@
                   <label class="choice"><input type="radio" name="time" value="evening" aria-describedby="h-time"><span class="choice-title">Evening</span><span class="choice-hint">4 to 8 pm</span><span class="choice-local" data-slot="evening"></span></label>
                 </div>
                 <p class="field-hint" id="h-time"></p>
+              </fieldset>
+              <fieldset class="field">
+                <legend>How did you hear about us?</legend>
+                <div class="choices choices-heard">
+                  <label class="choice"><input type="radio" name="heard" value="podcast" required aria-describedby="e-heard"><span class="choice-title">Podcast</span></label>
+                  <label class="choice"><input type="radio" name="heard" value="social" aria-describedby="e-heard"><span class="choice-title">Social media</span></label>
+                  <label class="choice"><input type="radio" name="heard" value="reference" aria-describedby="e-heard"><span class="choice-title">Reference</span></label>
+                  <label class="choice"><input type="radio" name="heard" value="other" aria-describedby="e-heard"><span class="choice-title">Others</span></label>
+                </div>
+                <p class="field-error" id="e-heard" hidden><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span></span></p>
+                <div class="heard-detail" id="heard-detail" hidden>
+                  <label for="f-heard-detail" id="l-heard-ref">Who referred you? <span class="opt">optional</span></label>
+                  <label for="f-heard-detail" id="l-heard-other" hidden>Where did you hear about us? <span class="opt">optional</span></label>
+                  <input id="f-heard-detail" name="heardDetail" maxlength="120" autocomplete="off">
+                </div>
               </fieldset>
               <div class="field">
                 <label for="f-msg">What would you like to explore? <span class="opt">optional</span></label>
